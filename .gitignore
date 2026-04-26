@@ -1,0 +1,48 @@
+# Build directories
+build/
+build-*/
+out/
+bin/
+
+# CMake artifacts
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Testing/
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+
+# Qt6 Autogen & Meta-Object Compiler
+*_autogen/
+moc_*.cpp
+moc_*.h
+ui_*.h
+qrc_*.cpp
+
+# Binaries & Object files
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.dll
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+CMakeLists.txt.user
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Project archives (do not track submission zips)
+*.zip
+*.rar
+*.tar.gz
