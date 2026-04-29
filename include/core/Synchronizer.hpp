@@ -18,29 +18,28 @@ public:
     Synchronizer();
     ~Synchronizer() = default;
 
-    void setCredentials(const std::string& host, int port, const std::string& user, const std::string& pass);
-    void setPaths(const std::string& local, const std::string& remote);
+    void setCredentials(const std::string& ssh_host, int ssh_port, const std::string& ssh_user, const std::string& ssh_password);
+    void setPaths(const std::string& local_path, const std::string& remote_path);
 
-    // Callbacks for UI updates (Progress: current, total)
     void setProgressCallback(std::function<void(int, int)> callback);
-    
-    // Callbacks for UI messages (e.g., error reporting in Polish)
     void setMessageCallback(std::function<void(const std::string&)> callback);
 
     std::vector<FileRecord> analyzeDifferences();
     void executeSynchronization(const std::vector<FileRecord>& actionList);
 
 private:
-    std::string localPath;
-    std::string remotePath;
-    std::string host, user, password;
-    int port;
+    std::string localPath_;
+    std::string remotePath_;
+    std::string host_;
+    std::string user_;
+    std::string password_;
+    int port_;
 
-    SshClient sshClient;
-    HashManager hashManager;
+    SshClient sshClient_;
+    HashManager hashManager_;
 
-    std::function<void(int, int)> progressCallback;
-    std::function<void(const std::string&)> messageCallback;
+    std::function<void(int, int)> progressCallback_;
+    std::function<void(const std::string&)> messageCallback_;
 
     std::vector<FileRecord> scanLocalDirectory();
 };

@@ -10,26 +10,26 @@ SyncModel::SyncModel(QObject *parent) : QAbstractTableModel(parent) {}
 
 int SyncModel::rowCount(const QModelIndex &parent) const {
     if (parent.isValid()) return 0;
-    return static_cast<int>(records.size());
+    return static_cast<int>(records_.size());
 }
 
 int SyncModel::columnCount(const QModelIndex &parent) const {
     if (parent.isValid()) return 0;
-    return 4; // Ścieżka, Rozmiar, Czas modyfikacji, Akcja
+    return 4;
 }
 
 QVariant SyncModel::data(const QModelIndex &index, int role) const {
-    if (!index.isValid() || index.row() >= static_cast<int>(records.size())) {
+    if (!index.isValid() || index.row() >= static_cast<int>(records_.size())) {
         return QVariant();
     }
 
-    const auto& record = records[index.row()];
+    const auto& record = records_[index.row()];
 
     if (role == Qt::DisplayRole || role == Qt::EditRole) {
         switch (index.column()) {
             case 0: return QString::fromStdString(record.relativePath);
             case 1: return record.isDirectory ? QString("<Katalog>") : formatSize(record.size);
-            case 2: return QString("N/A"); // Do implementacji: konwersja std::filesystem::file_time_type na QString
+            case 2: return QString("N/A");
             case 3: 
                 if (role == Qt::EditRole) {
                     return static_cast<int>(record.recommendedAction);
@@ -38,7 +38,7 @@ QVariant SyncModel::data(const QModelIndex &index, int role) const {
         }
     } else if (role == Qt::BackgroundRole) {
         if (record.recommendedAction == SyncAction::Conflict) {
-            return QColor(255, 200, 200); // Czerwone tło dla konfliktów
+            return QColor(255, 200, 200);
         }
     }
 
@@ -67,7 +67,7 @@ Qt::ItemFlags SyncModel::flags(const QModelIndex &index) const {
 
 bool SyncModel::setData(const QModelIndex &index, const QVariant &value, int role) {
     if (index.isValid() && role == Qt::EditRole && index.column() == 3) {
-        records[index.row()].recommendedAction = static_cast<SyncAction>(value.toInt());
+        records_[index.row()].recommendedAction = static_cast<SyncAction>(value.toInt());
         emit dataChanged(index, index, {Qt::DisplayRole, Qt::EditRole});
         return true;
     }
@@ -76,12 +76,12 @@ bool SyncModel::setData(const QModelIndex &index, const QVariant &value, int rol
 
 void SyncModel::setRecords(const std::vector<FileRecord>& newRecords) {
     beginResetModel();
-    records = newRecords;
+    records_ = newRecords;
     endResetModel();
 }
 
 const std::vector<FileRecord>& SyncModel::getRecords() const {
-    return records;
+    return records_;
 }
 
 QString SyncModel::formatSize(uintmax_t bytes) const {

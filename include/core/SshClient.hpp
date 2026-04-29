@@ -29,6 +29,6 @@ public:
     void uploadFile(const std::string& localPath, const std::string& remotePath);
 
 private:
-    ssh_session session;
-    bool isConnected;
+    ssh_session session_;
+    bool isConnected_;
 };

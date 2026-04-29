@@ -6,61 +6,60 @@
 #include "core/SshClient.hpp"
 #include <libssh/libssh.h>
 
-SshClient::SshClient() : session(ssh_new()), isConnected(false) {
-    if (session == nullptr) {
+SshClient::SshClient() : session_(ssh_new()), isConnected_(false) {
+    if (session_ == nullptr) {
         throw std::runtime_error("Błąd krytyczny: nie można utworzyć sesji SSH.");
     }
 }
 
 SshClient::~SshClient() {
     disconnect();
-    ssh_free(session);
+    ssh_free(session_);
 }
 
 void SshClient::connect(const std::string& host, int port, const std::string& username) {
-    if (isConnected) return;
+    if (isConnected_) return;
 
-    ssh_options_set(session, SSH_OPTIONS_HOST, host.c_str());
-    ssh_options_set(session, SSH_OPTIONS_USER, username.c_str());
-    ssh_options_set(session, SSH_OPTIONS_PORT, &port);
+    ssh_options_set(session_, SSH_OPTIONS_HOST, host.c_str());
+    ssh_options_set(session_, SSH_OPTIONS_USER, username.c_str());
+    ssh_options_set(session_, SSH_OPTIONS_PORT, &port);
 
-    int rc = ssh_connect(session);
+    int rc = ssh_connect(session_);
     if (rc != SSH_OK) {
-        std::string errorMsg = ssh_get_error(session);
+        std::string errorMsg = ssh_get_error(session_);
         throw std::runtime_error("Błąd połączenia SSH: " + errorMsg);
     }
     
-    isConnected = true;
+    isConnected_ = true;
 }
 
 void SshClient::authenticateWithPassword(const std::string& password) {
-    if (!isConnected) {
+    if (!isConnected_) {
         throw std::logic_error("Brak połączenia bazowego przed autoryzacją.");
     }
 
-    int rc = ssh_userauth_password(session, nullptr, password.c_str());
+    int rc = ssh_userauth_password(session_, nullptr, password.c_str());
     if (rc != SSH_AUTH_SUCCESS) {
-        std::string errorMsg = ssh_get_error(session);
+        std::string errorMsg = ssh_get_error(session_);
         disconnect();
         throw std::runtime_error("Odmowa dostępu. Błędne hasło: " + errorMsg);
     }
 }
 
 void SshClient::disconnect() {
-    if (isConnected) {
-        ssh_disconnect(session);
-        ssh_free(session);         // Zwalniamy starą, "zużytą" sesję
-        session = ssh_new();       // Alokujemy świeżą sesję na poczet kolejnego kliknięcia
-        if (session == nullptr) {
+    if (isConnected_) {
+        ssh_disconnect(session_);
+        ssh_free(session_);
+        session_ = ssh_new();
+        if (session_ == nullptr) {
             throw std::runtime_error("Nie można było odnowić kontekstu SSH po rozłączeniu.");
         }
-        isConnected = false;
+        isConnected_ = false;
     }
 }
 
 std::vector<FileRecord> SshClient::scanRemoteDirectory(const std::string& /*remotePath*/) {
-    // Szkielet: Tu zostanie użyty libssh sftp (ssh_sftp_new, sftp_opendir, sftp_readdir)
-    if (!isConnected) {
+    if (!isConnected_) {
         throw std::logic_error("Brak aktywnego połączenia SSH.");
     }
     

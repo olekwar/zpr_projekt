@@ -29,13 +29,13 @@ std::string HashManager::calculateSha256(const std::filesystem::path& filePath) 
         throw std::runtime_error("Błąd inicjalizacji algorytmu SHA-256.");
     }
 
-    constexpr size_t bufferSize = 32768; // Zoptymalizowany bufor pod I/O
+    constexpr size_t bufferSize = 32768;
     char buffer[bufferSize];
 
     while (file.read(buffer, bufferSize)) {
         EVP_DigestUpdate(context, buffer, file.gcount());
     }
-    EVP_DigestUpdate(context, buffer, file.gcount()); // Ostatnia partia danych
+    EVP_DigestUpdate(context, buffer, file.gcount());
 
     unsigned char hash[EVP_MAX_MD_SIZE];
     unsigned int lengthOfHash = 0;

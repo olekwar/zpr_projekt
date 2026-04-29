@@ -11,14 +11,12 @@ ActionDelegate::ActionDelegate(QObject *parent) : QStyledItemDelegate(parent) {}
 QWidget *ActionDelegate::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/, const QModelIndex &/*index*/) const {
     QComboBox *editor = new QComboBox(parent);
     
-    // Należy zachować kolejność zgodną z definicją enum class SyncAction
     editor->addItem("Brak", static_cast<int>(SyncAction::None));
     editor->addItem("Kopiuj na serwer", static_cast<int>(SyncAction::CopyToRemote));
     editor->addItem("Pobierz lokalnie", static_cast<int>(SyncAction::CopyToLocal));
     editor->addItem("Usuń na serwerze", static_cast<int>(SyncAction::DeleteRemote));
     editor->addItem("Usuń lokalnie", static_cast<int>(SyncAction::DeleteLocal));
     
-    // Zgodnie z poleceniem, interfejs (w tym edytor) musi być w języku polskim
     return editor;
 }
 

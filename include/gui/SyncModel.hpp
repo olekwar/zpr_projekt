@@ -29,7 +29,7 @@ public:
     const std::vector<FileRecord>& getRecords() const;
 
 private:
-    std::vector<FileRecord> records;
+    std::vector<FileRecord> records_;
     QString formatSize(uintmax_t bytes) const;
     QString actionToString(SyncAction action) const;
 };
